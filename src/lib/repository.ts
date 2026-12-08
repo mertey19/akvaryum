@@ -9,9 +9,13 @@ import { ankaraSearchGuides } from "./search-guides";
 
 export const CONTENT_TAG = "site-content";
 
-const readCachedContent = unstable_cache(readSiteContent, [CONTENT_TAG], {
-  tags: [CONTENT_TAG],
-});
+const readCachedContent = unstable_cache(
+  readSiteContent,
+  [CONTENT_TAG, "december-2026-catalog"],
+  {
+    tags: [CONTENT_TAG],
+  },
+);
 
 export const getContent = cache(() => readCachedContent());
 

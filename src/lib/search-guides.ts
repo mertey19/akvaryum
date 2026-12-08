@@ -15,7 +15,7 @@ export const ankaraSearchGuides: Guide[] = [
       ],
       [
         "DSN Akvaryum Ankara’da ne sunuyor?",
-        "DSN Akvaryum İmalatı Mamak’ta faaliyet gösterir, ürettiği akvaryumlarda DIAMOND cam kullandığını belirtir ve katalogda 14 hazır ölçüyü 90° ile 45° fiyat seçenekleriyle gösterir.",
+        "DSN Akvaryum İmalatı Mamak’ta faaliyet gösterir, ürettiği akvaryumlarda DIAMOND cam kullandığını belirtir ve katalogda hazır ölçüleri 90° ile 45° fiyat seçenekleriyle gösterir.",
       ],
       [
         "Fiyat ile hizmet kapsamını ayırın",
@@ -249,7 +249,7 @@ export const ankaraSearchGuides: Guide[] = [
       ],
       [
         "Hazır ölçü ve fiyat seçenekleri",
-        "Katalogda 14 hazır ölçü, 90° ve 45° seçenekleriyle listelenir. Güncel stok ve fiyatı WhatsApp’tan teyit edin.",
+        "Katalogda hazır ölçüler 90° ve 45° seçenekleriyle listelenir. Güncel stok ve fiyatı WhatsApp’tan teyit edin.",
       ],
       [
         "Doğrulanmış üretim bilgisi",

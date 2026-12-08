@@ -217,7 +217,7 @@ const districts: District[] = [
     access:
       "Ziyaret, teslim alma veya teslimat ayrıntılarını çalışma saatleriyle birlikte önceden sorun.",
     planning:
-      "Katalogdaki 14 hazır ölçüyü, 90° ve 45° fiyatlarını ürün koduyla karşılaştırın; akvaryumlarda DIAMOND cam kullanılır.",
+      "Katalogdaki hazır ölçüleri, 90° ve 45° fiyatlarını ürün koduyla karşılaştırın; akvaryumlarda DIAMOND cam kullanılır.",
   },
   {
     name: "Nallıhan",

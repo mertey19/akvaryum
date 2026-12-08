@@ -195,7 +195,7 @@ export function queryProducts(
           : score(b) - score(a),
   );
   const total = items.length;
-  const pageSize = query.kategori === "akvaryumlar" ? 16 : 12;
+  const pageSize = query.kategori === "akvaryumlar" ? 20 : 12;
   const pages = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(
     pages,

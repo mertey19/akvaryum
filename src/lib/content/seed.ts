@@ -28,7 +28,7 @@ export const defaultSettings: Settings = {
   aquariumPriceIncludes: "Arka fon ve zemin matı fiyata dahildir.",
   announcement: "Hazır ölçü akvaryumlar mevcut",
   homeDescription:
-    "Ankara akvaryum imalatı ve satışı: DSN Akvaryum Mamak'ta DIAMOND cam akvaryum üretir. 14 hazır ölçü, 90° ve 45° Ankara akvaryum fiyatları; WhatsApp üzerinden bilgi ve sipariş.",
+    "Ankara akvaryum imalatı ve satışı: DSN Akvaryum Mamak'ta DIAMOND cam akvaryum üretir. Hazır ölçüler, 90° ve 45° Ankara akvaryum fiyatları; WhatsApp üzerinden bilgi ve sipariş.",
   heroEyebrow: "BİR AKVARYUMDAN DAHA FAZLASI",
   heroTitle: "DSN AKVARYUM",
   heroTitleAccent: "İMALATI",
@@ -41,7 +41,7 @@ export const defaultSettings: Settings = {
     "Güncel ölçü, fiyat ve stok bilgisini WhatsApp üzerinden alın.",
   valueStrip: [
     "DIAMOND cam ile üretilen akvaryumlar",
-    "14 ölçüde 90° ve 45° fiyat seçeneği",
+    "Hazır ölçülerde 90° ve 45° fiyat seçeneği",
     "İhtiyacınıza göre teklif hazırlığı",
   ],
   faq: [
@@ -392,7 +392,10 @@ type AquariumPriceRow = {
   dimensions: readonly [width: number, depth: number, height: number];
   price90: number;
   price45: number;
+  glassMm?: number;
 };
+
+export const decemberAquariumPriceListDate = "08.12.2026";
 
 const aquariumPriceRows: AquariumPriceRow[] = [
   {
@@ -428,8 +431,9 @@ const aquariumPriceRows: AquariumPriceRow[] = [
   {
     slug: "akvaryum-60x40x40",
     dimensions: [60, 40, 40],
-    price90: 4070,
-    price45: 4620,
+    price90: 6300,
+    price45: 7000,
+    glassMm: 8,
   },
   {
     slug: "akvaryum-40x40x30",
@@ -470,14 +474,43 @@ const aquariumPriceRows: AquariumPriceRow[] = [
   {
     slug: "akvaryum-120x50x45",
     dimensions: [120, 50, 45],
-    price90: 10010,
-    price45: 11880,
+    price90: 21500,
+    price45: 23500,
+    glassMm: 12,
   },
   {
     slug: "akvaryum-150x50x40",
     dimensions: [150, 50, 40],
     price90: 13200,
     price45: 14410,
+  },
+  {
+    slug: "akvaryum-50x50x50",
+    dimensions: [50, 50, 50],
+    price90: 6500,
+    price45: 7000,
+    glassMm: 8,
+  },
+  {
+    slug: "akvaryum-180x60x60",
+    dimensions: [180, 60, 60],
+    price90: 36500,
+    price45: 39000,
+    glassMm: 12,
+  },
+  {
+    slug: "akvaryum-150x60x60",
+    dimensions: [150, 60, 60],
+    price90: 32500,
+    price45: 35000,
+    glassMm: 12,
+  },
+  {
+    slug: "akvaryum-150x50x50",
+    dimensions: [150, 50, 50],
+    price90: 31500,
+    price45: 34000,
+    glassMm: 12,
   },
 ];
 
@@ -498,6 +531,7 @@ const aquariumProducts = aquariumPriceRows.map((row, index) => {
   const { aquariumGlass, aquariumPriceIncludes } = defaultSettings;
   const specifications = {
     Cam: aquariumGlass,
+    ...(row.glassMm && { "Cam kalınlığı": `${row.glassMm} mm` }),
     Ölçü: `${dimensions} cm`,
     "Brüt hacim": grossVolumeLabel(width, depth, height),
     "Fiyat seçenekleri": "90° / 45°",
@@ -511,7 +545,7 @@ const aquariumProducts = aquariumPriceRows.map((row, index) => {
     brand: defaultSettings.fullName,
     sku: baseSku,
     gtin: null,
-    description: `${dimensions} cm ölçüsündeki DSN akvaryumun 90° ve 45° fiyat seçenekleri sağlanan fiyat listesindeki tutarlardan aktarılmıştır. DSN Akvaryum üretiminde ${aquariumGlass} kullanır. ${aquariumPriceIncludes} Cam kalınlığı, stok, hazırlık süresi ve diğer paket içeriği teklif aşamasında netleştirilir.`,
+    description: `${dimensions} cm ölçüsündeki DSN akvaryumun 90° ve 45° fiyat seçenekleri katalogda yer alır. DSN Akvaryum üretiminde ${aquariumGlass} kullanır. ${aquariumPriceIncludes} Stok, hazırlık süresi ve diğer paket içeriği teklif aşamasında netleştirilir.`,
     images: ["/images/products.webp"],
     imageAlt: "Boş cam akvaryum kategori görseli",
     image: categoryTile("akvaryumlar"),
@@ -541,7 +575,9 @@ const aquariumProducts = aquariumPriceRows.map((row, index) => {
     stockStatus: "bilgi",
     stockQuantity: null,
     leadTime: null,
-    priceListDate: aquariumPriceListDate,
+    priceListDate: row.glassMm
+      ? decemberAquariumPriceListDate
+      : aquariumPriceListDate,
     deliveryType: "bilgi",
     saleMode: "quote",
     published: true,
@@ -550,6 +586,10 @@ const aquariumProducts = aquariumPriceRows.map((row, index) => {
     packageContents: `${aquariumPriceIncludes} Diğer paket içeriği WhatsApp görüşmesinde netleştirilir.`,
   });
 });
+
+export const decemberAquariumProducts = aquariumProducts.filter(
+  (product) => product.priceListDate === decemberAquariumPriceListDate,
+);
 
 const equipmentProducts = equipmentSeeds.map((seed) =>
   productSchema.parse({

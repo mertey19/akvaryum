@@ -119,7 +119,7 @@ export default async function Home() {
         <h2>Ankara’da akvaryum imalatı ve hazır ölçü seçenekleri</h2>
         <p>
           DSN Akvaryum İmalatı, Mamak’taki adresinde DIAMOND cam ile üretilen
-          akvaryumları ve 14 hazır ölçünün 90° ile 45° fiyat seçeneklerini
+          akvaryumları ve hazır ölçülerin 90° ile 45° fiyat seçeneklerini
           sunar. Güncel stok ve satış bilgisi WhatsApp üzerinden teyit edilir.
         </p>
         <p>

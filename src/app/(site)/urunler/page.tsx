@@ -55,10 +55,15 @@ export default async function Catalog({
     ? aquariumOptions.find((o) => o === q.secenek)
     : undefined;
   const optionName = option && aquariumOptionName(option);
-  const aquariums = all.filter((product) => product.categoryId === "akvaryumlar");
-  const priceListDate = aquariums.find(
-    (product) => product.priceListDate,
-  )?.priceListDate;
+  const aquariums = all.filter(
+    (product) => product.categoryId === "akvaryumlar",
+  );
+  const sharedPriceListDate = aquariums[0]?.priceListDate;
+  const priceListDate = aquariums.every(
+    (product) => product.priceListDate === sharedPriceListDate,
+  )
+    ? sharedPriceListDate
+    : null;
   const readyWhatsApp = whatsappLink(
     settings.whatsapp,
     "Merhaba, hazır ölçü akvaryumlar hakkında güncel ölçü, fiyat ve stok bilgisi almak istiyorum.",
@@ -112,11 +117,9 @@ export default async function Catalog({
         <section className="aquarium-catalog-intro">
           <div>
             <span className="eyebrow light">DSN AKVARYUM KOLEKSİYONU</span>
-            <h1>
-              {q.q ? `“${q.q}” için sonuçlar` : optionName || cat?.name}
-            </h1>
+            <h1>{q.q ? `“${q.q}” için sonuçlar` : optionName || cat?.name}</h1>
             <p>
-              {`${settings.aquariumGlass} ile üretilen ${option ? `${option}° ` : ""}akvaryumları ölçülerine göre inceleyin. ${option ? `${option}° seçenek fiyatları` : "90° ve 45° seçenek fiyatları"}${priceListDate ? `, sağlanan ${priceListDate} tarihli listeden aktarılmıştır` : " birlikte gösterilir"}.`}
+              {`${settings.aquariumGlass} ile üretilen ${option ? `${option}° ` : ""}akvaryumları ölçülerine göre inceleyin. ${option ? `${option}° seçenek fiyatları` : "90° ve 45° seçenek fiyatları"}${priceListDate ? `, ${priceListDate} tarihli listede yer alır` : " birlikte gösterilir"}.`}
             </p>
             <small>
               {`Hazır ölçü akvaryumlar mevcuttur. ${settings.aquariumPriceIncludes} Güncel tutar ve stok WhatsApp üzerinden teyit edilir.`}

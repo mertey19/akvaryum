@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtemp, rm } from "node:fs/promises";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import {
@@ -91,8 +91,8 @@ test("Filtering, totals, ordering and page bounds use the same result set", () =
     110000,
   );
   assert.equal(queryProducts({ min: "999999" }, getProducts()).total, 0);
-  assert.equal(queryProducts({ sayfa: "2" }, getProducts()).items.length, 10);
-  assert.equal(queryProducts({ sayfa: "3" }, getProducts()).items.length, 10);
+  assert.equal(queryProducts({ sayfa: "2" }, getProducts()).items.length, 12);
+  assert.equal(queryProducts({ sayfa: "3" }, getProducts()).items.length, 2);
   assert.equal(
     queryProducts(
       { kategori: "filtreler", teknik: "Dış filtre" },
@@ -103,7 +103,7 @@ test("Filtering, totals, ordering and page bounds use the same result set", () =
 });
 test("Demo catalog satisfies schema and inventory consistency", () => {
   const all = getProducts();
-  assert.equal(all.length, 22);
+  assert.equal(all.length, 26);
   all.forEach((p) => assert.ok(productSchema.safeParse(p).success));
   assert.deepEqual(findContentIssues(content), []);
   assert.equal(
@@ -182,15 +182,19 @@ test("Aquarium price list exposes all supplied dimensions and option prices", ()
     ["akvaryum-35x35x35", "35 × 35 × 35 cm", 209000, 264000],
     ["akvaryum-40x40x40", "40 × 40 × 40 cm", 264000, 335500],
     ["akvaryum-50x30x30", "50 × 30 × 30 cm", 264000, 335500],
-    ["akvaryum-60x40x40", "60 × 40 × 40 cm", 407000, 462000],
+    ["akvaryum-60x40x40", "60 × 40 × 40 cm", 630000, 700000],
     ["akvaryum-40x40x30", "40 × 40 × 30 cm", 247500, 286000],
     ["akvaryum-40x30x20", "40 × 30 × 20 cm", 181500, 231000],
     ["akvaryum-70x40x40", "70 × 40 × 40 cm", 550000, 676500],
     ["akvaryum-80x40x40", "80 × 40 × 40 cm", 572000, 693000],
     ["akvaryum-90x45x45", "90 × 45 × 45 cm", 874500, 1089000],
     ["akvaryum-100x50x45", "100 × 50 × 45 cm", 924000, 1155000],
-    ["akvaryum-120x50x45", "120 × 50 × 45 cm", 1001000, 1188000],
+    ["akvaryum-120x50x45", "120 × 50 × 45 cm", 2150000, 2350000],
     ["akvaryum-150x50x40", "150 × 50 × 40 cm", 1320000, 1441000],
+    ["akvaryum-50x50x50", "50 × 50 × 50 cm", 650000, 700000],
+    ["akvaryum-180x60x60", "180 × 60 × 60 cm", 3650000, 3900000],
+    ["akvaryum-150x60x60", "150 × 60 × 60 cm", 3250000, 3500000],
+    ["akvaryum-150x50x50", "150 × 50 × 50 cm", 3150000, 3400000],
   ] as const;
   const all = getProducts();
   const aquariums = all.filter(
@@ -219,7 +223,21 @@ test("Aquarium price list exposes all supplied dimensions and option prices", ()
     assert.equal(product.stockQuantity, null);
     assert.equal(product.leadTime, null);
     assert.equal(product.isDemo, true);
-    assert.equal(product.priceListDate, "30.10.2026");
+    const thickness = ["akvaryum-60x40x40", "akvaryum-50x50x50"].includes(slug)
+      ? "8 mm"
+      : [
+            "akvaryum-120x50x45",
+            "akvaryum-180x60x60",
+            "akvaryum-150x60x60",
+            "akvaryum-150x50x50",
+          ].includes(slug)
+        ? "12 mm"
+        : undefined;
+    assert.equal(product.specifications["Cam kalınlığı"], thickness);
+    assert.equal(
+      product.priceListDate,
+      thickness ? "08.12.2026" : "30.10.2026",
+    );
   }
 
   assert.equal(
@@ -228,8 +246,8 @@ test("Aquarium price list exposes all supplied dimensions and option prices", ()
     "42,875 L",
   );
   const categoryPage = queryProducts({ kategori: "akvaryumlar" }, all);
-  assert.equal(categoryPage.total, 14);
-  assert.equal(categoryPage.items.length, 14);
+  assert.equal(categoryPage.total, 18);
+  assert.equal(categoryPage.items.length, 18);
   assert.equal(categoryPage.pages, 1);
   assert.equal(categoryPage.page, 1);
 });
@@ -283,7 +301,7 @@ test("45° and 90° aquarium pages filter and price by the selected option", () 
       { kategori: "akvaryumlar", secenek: option, sirala: "fiyat-artan" },
       all,
     );
-    assert.equal(page.total, 14);
+    assert.equal(page.total, 18);
     const prices = page.items.map(
       (p) => p.variants.find((v) => v.id === option)!.price!,
     );
@@ -368,7 +386,7 @@ test("Disabling demo prevents every demo product from entering production", () =
       content.products.map((p) => ({ ...p, isDemo: false })),
       false,
     ).length,
-    22,
+    26,
   );
 });
 test("Slugs are URL-safe for Turkish product names", () => {
@@ -495,6 +513,27 @@ test("Local file store saves validated content and falls back to seeds", async (
       writeSiteContent("settings", { ...settings, name: "" }),
     );
     assert.equal((await readSiteContent()).settings.name, "DSN Akvaryum");
+    const revised = content.products.find(
+      (p) => p.slug === "akvaryum-60x40x40",
+    )!;
+    const legacy = {
+      ...revised,
+      priceListDate: "30.10.2026",
+      price: 407000,
+      images: ["/uploads/custom.webp"],
+    };
+    await writeFile(
+      path.join(dir, "content.json"),
+      JSON.stringify({ products: [legacy] }),
+    );
+    const { products } = await readSiteContent();
+    assert.equal(products.length, 6);
+    assert.equal(products[0].price, 630000);
+    assert.equal(products[0].variants[1].price, 700000);
+    assert.deepEqual(products[0].images, legacy.images);
+    const edited = { ...products[0], price: 650000 };
+    await writeSiteContent("products", [edited]);
+    assert.deepEqual((await readSiteContent()).products, [edited]);
   } finally {
     process.env.CONTENT_STORE = previous.store;
     process.env.CONTENT_DATA_DIR = previous.dir;

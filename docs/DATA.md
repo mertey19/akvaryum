@@ -39,7 +39,9 @@ Kullanıcının sağladığı 18.04.2026 tarihli fiyat listesindeki 14 ölçü, 
 | 120 × 50 × 45 | 10.010 TL | 11.880 TL |
 | 150 × 50 × 40 | 13.200 TL | 14.410 TL |
 
-Bu kayıtlar, fiyat ve ölçü kaynağı verilmiş olsa da ürün kimliği, fotoğraf, stok ve üretim ayrıntıları tamamlanmadığı için `isDemo: true` kalır. Fiyat listesinin güncelliği teklif öncesinde yeniden teyit edilmelidir.
+Yukarıdaki tablo 30.10.2026 güncellemesini gösterir. 08.12.2026 tarihinde 60 × 40 × 40 ve 120 × 50 × 45 cm kayıtları yeni fiyat ve cam kalınlığıyla güncellendi. 50 × 50 × 50, 180 × 60 × 60, 150 × 60 × 60 ve 150 × 50 × 50 cm ölçüleri eklendi. Son fiyatlar ve cam kalınlıkları `src/lib/content/seed.ts` dosyasındadır.
+
+Fiyat ve ölçü kaynağı bulunan kayıtlar, ürün fotoğrafı ve stok bilgileri tamamlanmadığı için `isDemo: true` kalır. Fiyat listesinin güncelliği teklif öncesinde yeniden teyit edilmelidir.
 
 ## Teraryum ve paludaryum
 

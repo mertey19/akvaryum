@@ -1,14 +1,63 @@
 import { neon } from "@neondatabase/serverless";
 import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import path from "node:path";
-import { applyOctober2026PriceIncrease } from "../catalog";
+import {
+  applyOctober2026PriceIncrease,
+  aquariumPriceListDate,
+  type Product,
+} from "../catalog";
 import {
   contentKeys,
   contentSchemas,
   type ContentKey,
   type SiteContent,
 } from "./schema";
-import { seedContent } from "./seed";
+import {
+  decemberAquariumProducts,
+  decemberAquariumPriceListDate,
+  seedContent,
+} from "./seed";
+
+const catalogRevisionKey = "catalog_revision";
+
+function applyDecemberCatalog(products: Product[]) {
+  const updates = new Map(decemberAquariumProducts.map((p) => [p.slug, p]));
+  const existing = products.map((product) => {
+    const update = updates.get(product.slug);
+    if (!update || product.categoryId !== update.categoryId) return product;
+    updates.delete(product.slug);
+    if (product.priceListDate !== aquariumPriceListDate) return product;
+    const thickness = update.specifications["Cam kalınlığı"];
+    return {
+      ...product,
+      description: product.description.replace("Cam kalınlığı, stok", "Stok"),
+      price: update.price,
+      priceListDate: update.priceListDate,
+      specifications: { ...product.specifications, "Cam kalınlığı": thickness },
+      variants: product.variants.map((variant) => {
+        const option = update.variants.find((v) => v.id === variant.id);
+        return option
+          ? {
+              ...variant,
+              price: option.price,
+              specifications: {
+                ...variant.specifications,
+                "Cam kalınlığı": thickness,
+              },
+            }
+          : variant;
+      }),
+    };
+  });
+  const additions = [...updates.values()].filter(
+    (update) =>
+      !existing.some(
+        (p) =>
+          p.id === update.id || p.sku === update.sku || p.slug === update.slug,
+      ),
+  );
+  return [...existing, ...additions];
+}
 
 export type StoreKind = "database" | "file" | "seed";
 
@@ -101,6 +150,11 @@ export async function readSiteContent(): Promise<SiteContent> {
   content.products = applyOctober2026PriceIncrease(
     contentSchemas.products.parse(content.products),
   );
+  if (
+    raw.products !== undefined &&
+    raw[catalogRevisionKey] !== decemberAquariumPriceListDate
+  )
+    content.products = applyDecemberCatalog(content.products as Product[]);
   return content as SiteContent;
 }
 
@@ -109,12 +163,17 @@ export async function writeSiteContent<K extends ContentKey>(
   value: SiteContent[K],
 ) {
   const data = contentSchemas[key].parse(value);
+  const revision = key === "products" ? decemberAquariumPriceListDate : null;
   const kind = storeKind();
   if (kind === "database") {
     await ensureTable();
     await neon(databaseUrl())`
       insert into site_content (key, value, updated_at)
-      values (${key}, ${JSON.stringify(data)}::jsonb, now())
+      select entry.key, entry.value, now()
+      from jsonb_each(${JSON.stringify({
+        [key]: data,
+        ...(revision && { [catalogRevisionKey]: revision }),
+      })}::jsonb) as entry
       on conflict (key) do update set value = excluded.value, updated_at = now()
     `;
     return;
@@ -125,7 +184,15 @@ export async function writeSiteContent<K extends ContentKey>(
     const temporary = `${contentFile()}.${process.pid}.tmp`;
     await writeFile(
       temporary,
-      JSON.stringify({ ...current, [key]: data }, null, 2),
+      JSON.stringify(
+        {
+          ...current,
+          [key]: data,
+          ...(revision && { [catalogRevisionKey]: revision }),
+        },
+        null,
+        2,
+      ),
     );
     await rename(temporary, contentFile());
     return;

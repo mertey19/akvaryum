@@ -90,8 +90,8 @@ test("Ankara district guides are listed and open as complete articles", async ({
 });
 test("verified DIAMOND glass information is consistent", async ({ page }) => {
   await page.goto("/urunler?kategori=akvaryumlar");
-  await expect(page.locator(".product-card")).toHaveCount(14);
-  await expect(page.locator(".material-badge")).toHaveCount(14);
+  await expect(page.locator(".product-card")).toHaveCount(18);
+  await expect(page.locator(".material-badge")).toHaveCount(18);
   await expect(page.locator(".material-badge").first()).toHaveText(
     "DIAMOND cam",
   );
@@ -118,7 +118,7 @@ test("verified DIAMOND glass information is consistent", async ({ page }) => {
   await page.goto("/urunler?kategori=filtreler");
   await expect(page.locator(".material-badge")).toHaveCount(0);
   await page.goto("/urunler?q=diamond");
-  await expect(page.locator(".results-top")).toContainText("14 ürün");
+  await expect(page.locator(".results-top")).toContainText("18 ürün");
   await expect(page.locator(".product-card")).toHaveCount(12);
   await expect(page.locator(".material-badge")).toHaveCount(12);
 });
@@ -137,8 +137,8 @@ test("Ultra Clear menu opens 45° and 90° aquarium pages", async ({ page }) => 
   await expect(
     page.getByRole("heading", { level: 1, name: "45° Akvaryumlar" }),
   ).toBeVisible();
-  await expect(page.locator(".product-card")).toHaveCount(14);
-  await expect(page.locator(".aquarium-price-option")).toHaveCount(14);
+  await expect(page.locator(".product-card")).toHaveCount(18);
+  await expect(page.locator(".aquarium-price-option")).toHaveCount(18);
   await page
     .locator(".product-card")
     .first()
@@ -336,7 +336,7 @@ test("search supports Turkish normalization, suggestions, keyboard and empty res
   await page
     .getByRole("link", { name: "Filtreleri temizle", exact: true })
     .click();
-  await expect(page.locator(".results-top")).toContainText("22");
+  await expect(page.locator(".results-top")).toContainText("26");
 });
 test("filter, sorting, reload and browser history preserve URL-backed state", async ({
   page,
@@ -356,7 +356,7 @@ test("filter, sorting, reload and browser history preserve URL-backed state", as
   await page.reload();
   await expect(page.locator("#desktop-category")).toHaveValue("filtreler");
   await page.getByRole("link", { name: "kategori filtresini kaldır" }).click();
-  await expect(page.locator(".results-top")).toContainText("22 ürün");
+  await expect(page.locator(".results-top")).toContainText("26 ürün");
   await page.goBack();
   await expect(page.locator("#desktop-category")).toHaveValue("filtreler");
   await page.goForward();
@@ -368,7 +368,7 @@ test("variant updates SKU, price, stock and preserves context in contact draft",
   await page.goto("/urun/akvaryum-60x40x40");
   await page.getByRole("button", { name: /45° fiyat seçeneği/ }).click();
   await expect(page.getByTestId("sku")).toHaveText("AKV-60X40X40-45");
-  await expect(page.locator(".detail-price")).toContainText("4.620,00");
+  await expect(page.locator(".detail-price")).toContainText("7.000,00");
   await expect(page.locator(".detail-meta")).toContainText(
     "Stok bilgisi alınmalı",
   );
